@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Github, Search, ArrowRight, Box, ShieldCheck, Activity, Key, Loader2, Play } from 'lucide-react';
+import { Github, Search, ArrowRight, Box, ShieldCheck, Activity, Key, Loader2, Play, GitBranch } from 'lucide-react';
 import { WizardTimeline, TimelineStep } from '../components/WizardTimeline';
 import { Terminal } from '../components/Terminal';
 
@@ -12,6 +12,8 @@ interface Props {
 export function DeployWizardView({ onDeployComplete, onCancel }: Props) {
   const [state, setState] = useState<'IDLE' | 'ANALYZING' | 'CONFIGURING' | 'DEPLOYING'>('IDLE');
   const [repoUrl, setRepoUrl] = useState('');
+  const [branch, setBranch] = useState('main');
+  const [repoDetails, setRepoDetails] = useState<{name: string, owner: string, description: string} | null>(null);
   const [logs, setLogs] = useState<string[]>([]);
   const [steps, setSteps] = useState<TimelineStep[]>([
     { id: '1', title: 'Repository Connection', description: 'Clone and verify repository access', status: 'pending' },
@@ -29,8 +31,22 @@ export function DeployWizardView({ onDeployComplete, onCancel }: Props) {
     e.preventDefault();
     if (!repoUrl) return;
     
+    // Try to parse owner and name from URL
+    let owner = 'unknown';
+    let name = 'repository';
+    try {
+      const url = new URL(repoUrl);
+      const parts = url.pathname.split('/').filter(Boolean);
+      if (parts.length >= 2) {
+        owner = parts[0];
+        name = parts[1].replace('.git', '');
+      }
+    } catch(e) {
+      // Ignore URL parsing errors
+    }
+    
     setState('ANALYZING');
-    setLogs(['Initiating deployment sequence...', `Targeting repository: ${repoUrl}`]);
+    setLogs(['Initiating deployment sequence...', `Targeting repository: ${repoUrl} (${branch || 'main'})`]);
     updateStep('1', 'running');
 
     // Simulate Agent Process
@@ -40,6 +56,9 @@ export function DeployWizardView({ onDeployComplete, onCancel }: Props) {
       updateStep('2', 'running');
       
       setTimeout(() => {
+        setRepoDetails({
+          name, owner, description: 'Automated Node.js application detected. Integrates standard framework patterns.'
+        });
         setLogs(l => [...l, 'Analyzing repository structure...', 'Detected package.json', 'Found Node.js application structure']);
         
         setTimeout(() => {
@@ -74,7 +93,7 @@ export function DeployWizardView({ onDeployComplete, onCancel }: Props) {
             name: 'VPS Node Bot',
             description: 'Automated Node.js Trading Bot',
             repo: repoUrl,
-            branch: 'main',
+            branch: branch || 'main',
             stack: 'Node.js',
             server: 'srv1630485.hstgr.cloud',
             ip: '76.13.151.158',
@@ -137,23 +156,37 @@ export function DeployWizardView({ onDeployComplete, onCancel }: Props) {
               configure the VPS environment, and deploy in seconds.
             </p>
 
-            <form onSubmit={startDeployment} className="w-full max-w-2xl relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-500" />
-              <input
-                type="url"
-                value={repoUrl}
-                onChange={(e) => setRepoUrl(e.target.value)}
-                placeholder="https://github.com/username/repository"
-                className="w-full bg-zinc-900 border border-zinc-800 rounded-xl pl-12 pr-32 py-4 text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all font-mono text-sm"
-                required
-              />
-              <button
-                type="submit"
-                className="absolute right-2 top-2 bottom-2 px-6 bg-zinc-100 text-zinc-950 font-medium rounded-lg hover:bg-white transition-colors flex items-center gap-2"
-              >
-                Start
-                <ArrowRight className="w-4 h-4" />
-              </button>
+            <form onSubmit={startDeployment} className="w-full max-w-2xl flex flex-col gap-3">
+              <div className="relative">
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-500" />
+                <input
+                  type="url"
+                  value={repoUrl}
+                  onChange={(e) => setRepoUrl(e.target.value)}
+                  placeholder="https://github.com/username/repository"
+                  className="w-full bg-zinc-900 border border-zinc-800 rounded-xl pl-12 pr-4 py-4 text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all font-mono text-sm"
+                  required
+                />
+              </div>
+              <div className="flex flex-col sm:flex-row gap-3">
+                <div className="relative flex-1">
+                  <GitBranch className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-500" />
+                  <input
+                    type="text"
+                    value={branch}
+                    onChange={(e) => setBranch(e.target.value)}
+                    placeholder="Branch (default: main)"
+                    className="w-full bg-zinc-900 border border-zinc-800 rounded-xl pl-12 pr-4 py-4 text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all font-mono text-sm"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="px-8 py-4 sm:py-0 bg-zinc-100 text-zinc-950 font-medium rounded-xl hover:bg-white transition-colors flex items-center justify-center gap-2 shrink-0"
+                >
+                  Start
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
             </form>
 
             <div className="mt-24 grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-4xl text-center">
@@ -189,6 +222,30 @@ export function DeployWizardView({ onDeployComplete, onCancel }: Props) {
                 <h3 className="text-sm font-medium text-zinc-400 mb-6 uppercase tracking-wider">Deployment Pipeline</h3>
                 <WizardTimeline steps={steps} />
               </div>
+
+              <AnimatePresence>
+                {(state === 'CONFIGURING' || state === 'DEPLOYING') && repoDetails && (
+                  <motion.div 
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    className="bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden"
+                  >
+                    <div className="px-5 py-4 bg-zinc-900/80 flex items-start gap-4">
+                      <div className="w-10 h-10 rounded-full bg-zinc-800 flex items-center justify-center shrink-0 mt-0.5">
+                        <Github className="w-5 h-5 text-zinc-300" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="text-sm font-medium text-zinc-100 flex items-baseline gap-1 truncate">
+                          <span className="text-zinc-400">{repoDetails.owner}</span>
+                          <span className="text-zinc-600">/</span>
+                          <span>{repoDetails.name}</span>
+                        </div>
+                        <p className="text-xs text-zinc-400 mt-1 line-clamp-2 leading-relaxed">{repoDetails.description}</p>
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
               <AnimatePresence>
                 {(state === 'CONFIGURING' || state === 'DEPLOYING') && (

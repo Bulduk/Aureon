@@ -67,68 +67,71 @@ export function ServiceDetailView({ service, onUpdateService, onBack }: Props) {
     <div className="flex flex-col h-full animate-in fade-in duration-300">
       {/* Header */}
       <div className="p-6 border-b border-zinc-800/50 bg-zinc-950/50">
-        <div className="flex items-start justify-between">
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center shrink-0">
-              <Box className="w-6 h-6 text-zinc-400" />
+        <div className="max-w-7xl mx-auto w-full">
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center shrink-0">
+                <Box className="w-6 h-6 text-zinc-400" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h1 className="text-xl font-bold tracking-tight text-white">{service.name}</h1>
+                  <span className={cn(
+                    "px-2.5 py-0.5 rounded-full text-[10px] uppercase tracking-wider font-semibold border",
+                    service.status === 'running' ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" :
+                    service.status === 'stopped' ? "bg-zinc-800 text-zinc-400 border-zinc-700" :
+                    "bg-orange-500/10 text-orange-400 border-orange-500/20"
+                  )}>
+                    {service.status}
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-1.5 text-xs text-zinc-500">
+                  <span className="flex items-center gap-1"><Server className="w-3.5 h-3.5" /> {service.server}</span>
+                  <span className="flex items-center gap-1"><GitBranch className="w-3.5 h-3.5" /> {service.branch}</span>
+                  <span className="flex items-center gap-1 text-zinc-400">{service.repo}</span>
+                </div>
+              </div>
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-xl font-bold tracking-tight text-white">{service.name}</h1>
-                <span className={cn(
-                  "px-2.5 py-0.5 rounded-full text-[10px] uppercase tracking-wider font-semibold border",
-                  service.status === 'running' ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" :
-                  service.status === 'stopped' ? "bg-zinc-800 text-zinc-400 border-zinc-700" :
-                  "bg-orange-500/10 text-orange-400 border-orange-500/20"
-                )}>
-                  {service.status}
-                </span>
-              </div>
-              <div className="flex items-center gap-4 mt-1.5 text-xs text-zinc-500">
-                <span className="flex items-center gap-1"><Server className="w-3.5 h-3.5" /> {service.server}</span>
-                <span className="flex items-center gap-1"><GitBranch className="w-3.5 h-3.5" /> {service.branch}</span>
-                <span className="flex items-center gap-1 text-zinc-400">{service.repo}</span>
-              </div>
+            
+            <div className="flex flex-wrap items-center gap-3">
+              <button 
+                onClick={handleRedeploy}
+                disabled={isDeploying}
+                className="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-sm font-semibold rounded-lg transition-colors flex items-center gap-2 disabled:opacity-50"
+              >
+                {isDeploying ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
+                {isDeploying ? 'Deploying...' : 'Redeploy'}
+              </button>
+              <button className="p-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 rounded-lg transition-colors hidden sm:block">
+                <ExternalLink className="w-4 h-4" />
+              </button>
             </div>
           </div>
-          
-          <div className="flex items-center gap-3">
-            <button 
-              onClick={handleRedeploy}
-              disabled={isDeploying}
-              className="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-sm font-semibold rounded-lg transition-colors flex items-center gap-2 disabled:opacity-50"
-            >
-              {isDeploying ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
-              {isDeploying ? 'Deploying...' : 'Redeploy'}
-            </button>
-            <button className="p-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 rounded-lg transition-colors">
-              <ExternalLink className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
 
-        {/* Tabs */}
-        <div className="flex items-center gap-6 mt-8 -mb-6">
-          {(['overview', 'trading', 'env', 'logs', 'settings'] as const).map(tab => (
-            <button
-              key={tab}
-              onClick={() => setActiveTab(tab as any)}
-              className={cn(
-                "pb-3 text-sm font-medium transition-colors border-b-2",
-                activeTab === tab 
-                  ? "border-emerald-500 text-emerald-400" 
-                  : "border-transparent text-zinc-400 hover:text-zinc-200"
-              )}
-            >
-              <span className="capitalize">{tab === 'env' ? 'Environment' : tab}</span>
-            </button>
-          ))}
+          {/* Tabs */}
+          <div className="flex items-center gap-6 mt-8 -mb-6 overflow-x-auto no-scrollbar">
+            {(['overview', 'trading', 'env', 'logs', 'settings'] as const).map(tab => (
+              <button
+                key={tab}
+                onClick={() => setActiveTab(tab as any)}
+                className={cn(
+                  "pb-3 text-sm font-medium transition-colors border-b-2 whitespace-nowrap",
+                  activeTab === tab 
+                    ? "border-emerald-500 text-emerald-400" 
+                    : "border-transparent text-zinc-400 hover:text-zinc-200"
+                )}
+              >
+                <span className="capitalize">{tab === 'env' ? 'Environment' : tab}</span>
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
       {/* Content */}
-      <div className="p-6 overflow-y-auto flex-1 bg-zinc-950">
-        <AnimatePresence mode="wait">
+      <div className="p-4 sm:p-6 overflow-y-auto flex-1 bg-zinc-950">
+        <div className="max-w-7xl mx-auto w-full h-full flex flex-col">
+          <AnimatePresence mode="wait">
           {activeTab === 'overview' && (
             <motion.div
               key="overview"
@@ -340,6 +343,7 @@ export function ServiceDetailView({ service, onUpdateService, onBack }: Props) {
             </motion.div>
           )}
         </AnimatePresence>
+        </div>
       </div>
     </div>
   );

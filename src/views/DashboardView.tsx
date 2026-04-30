@@ -63,14 +63,15 @@ export function DashboardView({ services, onSelectService, onDeployNew }: Props)
       <div>
         <h2 className="text-lg font-semibold text-zinc-100 mb-4">Recent Integrations</h2>
         
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden">
+        <div className="bg-zinc-900 border border-zinc-800 rounded-xl overflow-x-auto">
           {services.length === 0 ? (
             <div className="p-8 text-center text-zinc-500 text-sm">
               No integrations found. Click "Add Integration" to start.
             </div>
           ) : (
-            <table className="w-full text-left border-collapse">
-              <thead>
+            <div className="min-w-[800px]">
+              <table className="w-full text-left border-collapse">
+                <thead>
                 <tr className="border-b border-zinc-800 text-xs uppercase tracking-wider text-zinc-500 bg-zinc-950/50">
                   <th className="p-4 font-medium">Service Name</th>
                   <th className="p-4 font-medium">Target</th>
@@ -115,6 +116,7 @@ export function DashboardView({ services, onSelectService, onDeployNew }: Props)
                 ))}
               </tbody>
             </table>
+            </div>
           )}
         </div>
       </div>
