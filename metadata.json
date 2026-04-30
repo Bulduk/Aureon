@@ -1,0 +1,6 @@
+{
+  "name": "DeployAgent AI",
+  "description": "A smart SaaS admin panel and deployment assistant that analyzes GitHub repositories and automatically configures environments and deployments.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
